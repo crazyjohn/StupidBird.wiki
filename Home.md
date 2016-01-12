@@ -54,46 +54,44 @@ stupid是一个基于java语言的框架，设计用来开发高性能的游戏�
 上面这几行码你就可以启动一个Commander服务器，并且使用telnet与之交互。然后再在上头说到的两个部分注入你的业务。
 
 
-0.2. 整体层次
+2. 整体层次
 ----------
 1. 消息层 : protobuf packet
 2. 网络层 : mina
 3. 序列化层 : protobuf
-4. 业务层 : guice + Fronter + module
-5. 执行层 : actor
-6. 缓存层 : local + redis + memcached strategy
-7. 数据层 : strategy - mongo + morphia
+4. 执行层 : actor
+5. 缓存层 : local + redis strategy
+6. 数据层 : strategy - mongo + morphia
 
-1. 线程结构
+
+3. 执行层
 ----------
-多线程驱动，graceful stop。actor communication。
+1. 执行层使用多线程驱动，线程数量可配置，完全解开线程结构和业务结构之前的耦合。
 
-2. 并发安全
+2. Poision模式进行执行器的graceful stop。
+
+3. 线程安全使用acotr模式。actor之间通信使用tell and forget。
+
+4. 使用对象绑定线程的方式执行，抽象出keyGenerator供使用者切入。
+
+4. 缓存层
 ----------
-thread bind object and use actor communicate way
+整体抽象抽了DBAgent这层中间层。实现EntityDBService接口并且聚合了缓存接口KVClient，缓存这里可以实现多个策略，目前有redis和本地缓存。不过目前代理这里设计的不够完善，下个版本去搞。
 
-3. 缓存层
+1. LocalCache
+2. Redis
+
+5. 数据层
 ----------
+数据层使用异步更新的方式，解耦数据生产者和消费者。
 
-使用策略多种策略，可配置，灵活切换。
+1. 抽象出EntityDBService策略。目前有mongodb实现和cassandra实现。Entity代表会引入ORM的概念，关于用不用ORM取决于它能让我有多方便和它有多降低效率。
+2. 提倡使用mongodb3.2+。原因是3.2+以后引擎由原来的mmapv1换成了wiredtigger。wiredtigger整体表现比较稳定，而且很多特性跟innodb很像。
+3. cluster集群的方案后续添加。
 
-1. Local LRU。
-2. redis。
-3. memcached。
-
-4. 数据层
+6. 模板层
 ----------
-
-支持实体sql化;停机超时dump文件;考虑集群方案cluster。
-
-
-1. orm
-2. cassandra
-3. redis
-4. mysql
-5. mongodb
-
-
+目前使用基于@hawk的orm方案。但是后期会重构这里，使用DSL的模式，让这一切都自动化。
 
 
 
