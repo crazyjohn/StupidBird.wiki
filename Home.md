@@ -93,5 +93,84 @@ stupid是一个基于java语言的框架，设计用来开发高性能的游戏�
 ----------
 目前使用基于@hawk的orm方案。但是后期会重构这里，使用DSL的模式，让这一切都自动化。
 
+7. 脚本支持
+----------
+引擎内置js脚本引擎支持，可以支持把js脚本映射成java类，其中Node的启动配置就是通过这种方式加载的。
+
+js脚本：
+
+	// ===== import begin =====//
+	
+	//=====  import end   =====//
+	
+	
+	config.name = "game";
+	// bind ip
+	config.bindIp = "0.0.0.0";
+	// bind port 
+	config.port = 8001;
+	// telnet ip
+	config.telnetIp = "0.0.0.0";
+	// telnet port
+	config.telnetPort = 7001;
+	// 消息处理线程个数
+	config.msgThreadCount = 4;
+	// 数据处理线程个数
+	config.dbThreadCount = 4;
+	// 数据库连接
+	config.dbHost = "127.0.0.1";
+	// mongo:27017
+	// cassandra:9042
+	config.dbPort = 27017;
+	config.dbName = "stupidbird";
+
+对应的映射java文件：
+
+	/**
+	 * 游戏服务器配置;
+	 * 
+	 * @author crazyjohn
+	 *
+	 */
+	public class GameServerConfig extends ServerConfig {
+		private String dbHost;
+		private int dbPort;
+		private String dbName;
+		private int dbThreadCount;
+	
+		public String getDbHost() {
+			return dbHost;
+		}
+	
+		public void setDbHost(String dbHost) {
+			this.dbHost = dbHost;
+		}
+	
+		public int getDbPort() {
+			return dbPort;
+		}
+	
+		public void setDbPort(int dbPort) {
+			this.dbPort = dbPort;
+		}
+	
+		public String getDbName() {
+			return dbName;
+		}
+	
+		public void setDbName(String dbName) {
+			this.dbName = dbName;
+		}
+	
+		public int getDbThreadCount() {
+			return dbThreadCount;
+		}
+	
+		public void setDbThreadCount(int dbThreadCount) {
+			this.dbThreadCount = dbThreadCount;
+		}
+	
+	}
+
 
 
