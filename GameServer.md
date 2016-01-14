@@ -50,16 +50,83 @@
 3. 切入点
 ----------
 
+游戏Io处理器
+
+	public class GameIoHandler extends NodeIoHandler<PlayerSession> {
+		@Inject
+		private EntityDBService dbService;
+		@Inject
+		private UUIDGenerator uuidService;
+		private Injector globalInjector;
+	
+		@Inject
+		public GameIoHandler(NodeDispatcher dispatcher) {
+			super(dispatcher);
+		}
+	
+		@Override
+		protected SessionMessage<PlayerSession> createSessionOpenMessage(PlayerSession sessionInfo) {
+			Open msg = new Open();
+			msg.setSession(sessionInfo);
+			return msg;
+		}
+	
+		@Override
+		protected SessionMessage<PlayerSession> createSessionCloseMessage(PlayerSession sessionInfo) {
+			Close msg = new Close();
+			msg.setSession(sessionInfo);
+			return msg;
+		}
+	
+		@Override
+		protected PlayerSession createSessionInfo(IoSession session) {
+			PlayerSession sessionInfo = new PlayerSession(session, dbService, uuidService, globalInjector);
+			return sessionInfo;
+		}
+	
+		public void setGlobalInjector(Injector injector) {
+			this.globalInjector = injector;
+		}
+	
+	}
+
+在网络会话创建的时候创建一个`PlayerSession`，再看看玩家会话的内部：
+
+	public class PlayerSession extends NodeBindableSession<Player> {
+		private final Player player;
+	
+		public PlayerSession(IoSession session, EntityDBService dbService, UUIDGenerator uuidService,
+				Injector globalInjector) {
+			super(session);
+			// 构建玩家对象
+			player = new Player(this, dbService, uuidService, globalInjector);
+		}
+	
+		@Override
+		public Player object() {
+			return player;
+		}
+	
+		@Override
+		public String toString() {
+			return this.session.toString();
+		}
+	
+	}
+
+内部注入了`Player`玩家对象，以此展开业务。
+
 4. 玩家业务模块结构
 ----------
+HumanModule
 
 5. 全局管理器结构
 ----------
-
+ManagerActor
 
 6. 数据层交互
 ----------
-
+Save机制
 
 dependency injection（guice）
 ----------
